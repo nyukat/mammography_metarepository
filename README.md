@@ -138,6 +138,14 @@ def save_dicom_image_as_png(dicom_filename, png_filename, bitdepth=12):
 
 If you are converting DICOM images into PNGs, make sure that mammograms are correctly presented after conversion. If there are any VOI LUT functions or Photometric Interpretation conversions necessary, you need to make sure the PNG represents an image after applying those.
 
+#### CMMD breast-level labels
+
+For [CMMD](https://doi.org/10.7937/tcia.eqde-4b16), keep a mapping from each original DICOM to its PNG before conversion. The folder and file order do not establish which breast is shown. Read `PatientID` (0010,0020) and `ImageLaterality` (0020,0062) from each DICOM. Use `ViewCodeSequence` for the projection, as in the [CMMD example](https://github.com/nyukat/mammography_metarepository/issues/15#issuecomment-964818866).
+
+Match the full patient ID and side (`L` or `R`) to exactly one clinical row using `ID1` and `LeftRight` in the revised workbook. If both ID columns are populated, [TCIA specifies ID2](https://www.cancerimagingarchive.net/collection/cmmd/). For example, [D1-0087](https://github.com/nyukat/mammography_metarepository/issues/33) has a benign left label and a malignant right label.
+
+Withhold ambiguous matches, including missing image laterality or a conflicting series laterality. If evaluating only explicitly labeled breasts, exclude unlabeled sides from scoring. A missing row does not establish a negative label. Check the [TCIA usage notes](https://www.cancerimagingarchive.net/collection/cmmd/) for identical images under different IDs before splitting data.
+
 ### Data list
 The *data list* is a pickle file (e.g. data.pkl) containing information for each exam. More specifically, the data list is a pickled list of dictionaries, where each dictionary represents a screening mammography exam. The information in one of these dictionaries is shown below.
 
